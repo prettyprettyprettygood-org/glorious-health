@@ -24,6 +24,9 @@ const {
   articlePublishedTime,
 } = Astro.props;
 
+// Only track real visitors on the live site; skip local dev and the private /admin page.
+const enableAnalytics = import.meta.env.PROD && !Astro.url.pathname.startsWith('/admin');
+
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const ogImageURL = new URL(ogImage, Astro.site);
 
@@ -75,6 +78,28 @@ const structuredData = {
     <meta name="twitter:image" content={ogImageURL} />
 
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} is:inline />
+
+    {
+      enableAnalytics && (
+        <>
+          <script
+            is:inline
+            async
+            src={`https://www.googletagmanager.com/gtag/js?id=${SITE.gaMeasurementId}`}
+          />
+          <script is:inline define:vars={{ gaId: SITE.gaMeasurementId }}>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+              // gtag.js requires the real `arguments` object; rest params break it.
+              // eslint-disable-next-line prefer-rest-params
+              dataLayer.push(arguments);
+            }
+            gtag('js', new Date());
+            gtag('config', gaId);
+          </script>
+        </>
+      )
+    }
   </head>
   <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>

@@ -23,4 +23,5 @@ export const SITE = {
   contactEmail: 'glorioushealth1@gmail.com',
   contactAddress: 'P.O. Box 9837, Henrico, VA 23228',
   yearStarted: 2026,
+  gaMeasurementId: 'G-TFRC6L7090',
 } as const;
